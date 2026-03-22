@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PuzzleScriptTale | Official Site</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --bg2: #0f0f1a;
+            --green: #00ff88;
+            --green-dim: #00cc66;
+            --orange: #ff6b00;
+            --blue: #4488ff;
+            --text: #c8c8d4;
+            --text-dim: #606070;
+            --border: #1e1e2e;
+            --grid: #111118;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Scanline overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.08) 2px,
+                rgba(0,0,0,0.08) 4px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Grid background */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            padding: 80px 0 48px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-label {
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: var(--green);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            animation: fadeDown 0.6s ease both;
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(64px, 12vw, 120px);
+            line-height: 0.9;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--green) 50%, var(--orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeDown 0.6s 0.1s ease both;
+            position: relative;
+        }
+
+        .hero-title::after {
+            content: 'PuzzleScriptTale';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #ffffff 0%, var(--green) 50%, var(--orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: blur(20px);
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        .hero-sub {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-top: 20px;
+            letter-spacing: 2px;
+            animation: fadeDown 0.6s 0.2s ease both;
+        }
+
+        .hero-sub span {
+            color: var(--green);
+        }
+
+        .tagline {
+            margin-top: 32px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            letter-spacing: 6px;
+            color: var(--orange);
+            border: 1px solid var(--orange);
+            display: inline-block;
+            padding: 10px 28px;
+            position: relative;
+            animation: fadeDown 0.6s 0.3s ease both;
+            text-shadow: 0 0 20px var(--orange);
+        }
+
+        .tagline::before, .tagline::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 2px solid var(--orange);
+        }
+        .tagline::before { top: -4px; left: -4px; border-right: none; border-bottom: none; }
+        .tagline::after  { bottom: -4px; right: -4px; border-left: none; border-top: none; }
+
+        /* ── LAUNCH BUTTON ── */
+        .launch-wrap {
+            text-align: center;
+            margin: 40px 0;
+            animation: fadeUp 0.6s 0.4s ease both;
+        }
+
+        .btn-launch {
+            display: inline-block;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 4px;
+            color: var(--bg);
+            background: var(--green);
+            padding: 16px 48px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+            transition: all 0.2s;
+            text-shadow: none;
+            box-shadow: 0 0 30px rgba(0,255,136,0.4);
+        }
+
+        .btn-launch:hover {
+            background: #fff;
+            box-shadow: 0 0 50px rgba(0,255,136,0.8);
+            transform: translateY(-2px);
+        }
+
+        /* ── ITCH EMBED ── */
+        .itch-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 0 0 48px;
+            animation: fadeUp 0.6s 0.5s ease both;
+        }
+
+        .itch-wrap iframe {
+            border: 1px solid var(--border);
+            max-width: 100%;
+        }
+
+        /* ── DIVIDER ── */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 40px 0 24px;
+            color: var(--text-dim);
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+
+        /* ── SECTIONS ── */
+        section {
+            margin-bottom: 48px;
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 5px;
+            color: var(--green);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* About box */
+        .about-box {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--green);
+            padding: 24px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text);
+        }
+
+        .about-box p + p {
+            margin-top: 10px;
+        }
+
+        /* Tech grid */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+        }
+
+        @media (max-width: 540px) {
+            .tech-grid { grid-template-columns: 1fr; }
+        }
+
+        .tech-row {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            transition: border-color 0.2s;
+        }
+
+        .tech-row:hover {
+            border-color: var(--green);
+        }
+
+        .tech-key {
+            color: var(--text-dim);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .tech-val {
+            color: var(--green);
+            text-align: right;
+        }
+
+        /* Release grid */
+        .release-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .release-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .release-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            padding: 20px 16px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .release-card:hover {
+            border-color: var(--orange);
+            transform: translateY(-2px);
+        }
+
+        .release-card .rc-label {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .release-card .rc-val {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            letter-spacing: 1px;
+            color: var(--orange);
+        }
+
+        /* Warning banner */
+        .demo-banner {
+            background: repeating-linear-gradient(
+                45deg,
+                #ff6b0011,
+                #ff6b0011 10px,
+                transparent 10px,
+                transparent 20px
+            );
+            border: 1px solid var(--orange);
+            padding: 20px 24px;
+            text-align: center;
+            margin: 48px 0;
+            position: relative;
+        }
+
+        .demo-banner .emoji {
+            font-size: 24px;
+        }
+
+        .demo-banner p {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 4px;
+            color: var(--orange);
+            margin: 8px 0 4px;
+        }
+
+        .demo-banner small {
+            font-size: 12px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 32px 0;
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+        }
+
+        footer span {
+            color: var(--green);
+        }
+
+        /* Animations */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stagger sections */
+        section:nth-child(1) { animation-delay: 0.5s; }
+        section:nth-child(2) { animation-delay: 0.6s; }
+        section:nth-child(3) { animation-delay: 0.7s; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-label">Saturn Computing LLC presents</div>
+        <div class="hero-title">PuzzleScriptTale</div>
+        <div class="hero-sub">Developed by <span>Chris-Introvert.dev</span> · Saturn Computing Topic</div>
+        <div class="tagline">YOU CANNOT ESCAPE</div>
+    </div>
+
+    <!-- LAUNCH BUTTON -->
+    <div class="launch-wrap">
+        <a class="btn-launch" href="Launch/Launcher.html">▶ LAUNCH GAME</a>
+    </div>
+
+    <!-- ITCH EMBED -->
+    <div class="itch-wrap">
+        <iframe frameborder="0" src="https://itch.io/embed/4407842" width="552" height="167">
+            <a href="https://saturn-computing-topic.itch.io/puzzlescripttale">PuzzleScriptTale by Saturn_Computing-Topic</a>
+        </iframe>
+    </div>
+
+    <!-- ABOUT -->
+    <section>
+        <div class="section-title">// ABOUT</div>
+        <div class="about-box">
+            <p>PuzzleScriptTale is a proprietary puzzle game developed by Saturn Computing Topic.</p>
+            <p>A GTA-inspired story told through puzzles. Push crates, face NPCs, and try to survive a world where every move matters.</p>
+            <p>Full game coming soon on Steam and DVD.</p>
+        </div>
+    </section>
+
+    <!-- TECH DETAILS -->
+    <section>
+        <div class="section-title">// TECHNICAL DETAILS</div>
+        <div class="tech-grid">
+            <div class="tech-row">
+                <span class="tech-key">Game Engine</span>
+                <span class="tech-val">PuzzleScript</span>
+            </div>
+            <div class="tech-row">
+                <span class="tech-key">Game Logic</span>
+                <span class="tech-val">PuzzleScript</span>
+            </div>
+            <div class="tech-row">
+                <span class="tech-key">Export</span>
+                <span class="tech-val">HTML5 / CSS / JS</span>
+            </div>
+            <div class="tech-row">
+                <span class="tech-key">Webview</span>
+                <span class="tech-val">Python / x86 ASM</span>
+            </div>
+            <div class="tech-row">
+                <span class="tech-key">Architecture</span>
+                <span class="tech-val">Web / x86</span>
+            </div>
+            <div class="tech-row">
+                <span class="tech-key">Dependencies</span>
+                <span class="tech-val">PyWebView · PythonMonkey</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- RELEASE INFO -->
+    <section>
+        <div class="section-title">// RELEASE INFO</div>
+        <div class="release-grid">
+            <div class="release-card">
+                <div class="rc-label">License</div>
+                <div class="rc-val">Proprietary</div>
+            </div>
+            <div class="release-card">
+                <div class="rc-label">Age Rating</div>
+                <div class="rc-val">18+</div>
+            </div>
+            <div class="release-card">
+                <div class="rc-label">Publisher</div>
+                <div class="rc-val">Serenity Forge</div>
+            </div>
+            <div class="release-card">
+                <div class="rc-label">Distribution</div>
+                <div class="rc-val">DVD · Steam</div>
+            </div>
+            <div class="release-card">
+                <div class="rc-label">AI Assisted</div>
+                <div class="rc-val">Gemini · Claude</div>
+            </div>
+            <div class="release-card">
+                <div class="rc-label">Full Game Price</div>
+                <div class="rc-val">₱560.00</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEMO BANNER -->
+    <div class="demo-banner">
+        <div class="emoji">⚠️</div>
+        <p>THIS IS A DEMO</p>
+        <small>Full game coming soon on Steam &amp; DVD · No AI generated content</small>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        &copy; <span>Saturn Computing LLC</span> · All rights reserved
+    </div>
+</footer>
+
+</body>
+</html>
